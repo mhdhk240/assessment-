@@ -1,0 +1,78 @@
+import { SkillsQuestion } from "@/types/skills";
+
+export const LEARNING_QUESTIONS: SkillsQuestion[] = [
+  {
+    id: "learning_1_new_thing",
+    number: 1,
+    prompt: "How do you like to learn something new?",
+    kind: "multi",
+    maxSelections: 2,
+    options: [
+      "Watch",
+      "Read",
+      "Try it",
+      "Listen",
+      "Learn with someone",
+      "Take a course",
+    ],
+  },
+  {
+    id: "learning_2_hard_topic",
+    number: 2,
+    prompt: "Something is hard to understand. What helps?",
+    kind: "multi",
+    maxSelections: 2,
+    options: [
+      "Simple words",
+      "Examples",
+      "Pictures",
+      "Practice",
+      "Talking",
+      "Going slowly",
+    ],
+  },
+  {
+    id: "learning_3_who_with",
+    number: 3,
+    prompt: "Who do you learn best with?",
+    kind: "single",
+    options: ["Alone", "A teacher", "A group"],
+  },
+  {
+    id: "learning_4_breaks_focus",
+    number: 4,
+    prompt: "What breaks your focus?",
+    kind: "multi",
+    maxSelections: 3,
+    options: [
+      "Phone",
+      "Noise",
+      "Tiredness",
+      "Too hard",
+      "Boring",
+      "Other work",
+    ],
+  },
+  {
+    id: "learning_5_forgot_time",
+    number: 5,
+    prompt: "When did you forget the time because you enjoyed something?",
+    kind: "sentence",
+    sentenceParts: ["I was ", "."],
+    placeholders: ["what you were doing"],
+  },
+  {
+    id: "learning_6_mind_freshest",
+    number: 6,
+    prompt: "When is your mind freshest?",
+    kind: "single",
+    options: ["Morning", "Afternoon", "Evening", "Night"],
+  },
+  {
+    id: "learning_7_daily_time",
+    number: 7,
+    prompt: "How much time can you give each day?",
+    kind: "single",
+    options: ["15 min", "30 min", "1 hour", "More"],
+  },
+];
