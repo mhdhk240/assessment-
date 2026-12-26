@@ -15,9 +15,24 @@ const sourceCodePro = Source_Code_Pro({
 });
 
 export const metadata: Metadata = {
-  title: "Personal Assessment — Welcome",
+  metadataBase: new URL("https://assessment-public.vercel.app"),
+  title: "Personal Assessment",
   description:
-    "A simple assessment of your current situation, interests, skills, and areas for development.",
+    "Discover what actually energizes you—and where it can take you.",
+  openGraph: {
+    title: "Personal Assessment",
+    description:
+      "Discover what actually energizes you—and where it can take you.",
+    url: "https://assessment-public.vercel.app",
+    siteName: "Personal Assessment",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Personal Assessment",
+    description:
+      "Discover what actually energizes you—and where it can take you.",
+  },
 };
 
 export default function RootLayout({
