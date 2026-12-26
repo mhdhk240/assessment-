@@ -36,6 +36,12 @@ import {
   subscribeLearningSession,
 } from "@/lib/learningStorage";
 import {
+  getServerMenteeName,
+  loadMenteeName,
+  saveMenteeName,
+  subscribeMenteeName,
+} from "@/lib/menteeStorage";
+import {
   clearSkillsSession,
   getServerSkillsSnapshot,
   loadSkillsSession,
@@ -155,6 +161,12 @@ export function AssessmentApp() {
     subscribeDreamsSession,
     loadDreamsSession,
     getServerDreamsSnapshot
+  );
+
+  const menteeName = useSyncExternalStore(
+    subscribeMenteeName,
+    loadMenteeName,
+    getServerMenteeName
   );
 
   const activePersonal = session ?? savedPersonalSession;
@@ -927,6 +939,7 @@ export function AssessmentApp() {
     });
     return (
       <CombinedReportScreen
+        menteeName={menteeName}
         data={combinedData}
         onBackHome={() => navigateTo("welcome")}
       />
@@ -935,6 +948,8 @@ export function AssessmentApp() {
 
   return (
     <WelcomeScreen
+      menteeName={menteeName}
+      onSaveMenteeName={saveMenteeName}
       completedModules={completedModules}
       onOpenModule={handleOpenModule}
       onOpenReport={handleOpenReport}

@@ -10,6 +10,7 @@ import {
 import { RiasecCategoryCode, RiasecReport } from "@/types/riasec";
 
 interface CombinedReportScreenProps {
+  menteeName: string;
   data: CombinedReportData;
   onBackHome: () => void;
 }
@@ -202,6 +203,7 @@ function ProgressRing({
 }
 
 export function CombinedReportScreen({
+  menteeName,
   data,
   onBackHome,
 }: CombinedReportScreenProps) {
@@ -211,6 +213,8 @@ export function CombinedReportScreen({
   );
   const [agreedSteps, setAgreedSteps] = useState<Record<number, boolean>>({});
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "json_copied">("idle");
+  const [sendStatus, setSendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [sendError, setSendError] = useState<string>("");
   const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "done" | "error">(
     data.completedCount > 0 ? "loading" : "idle"
   );
@@ -318,6 +322,34 @@ export function CombinedReportScreen({
     }
   };
 
+  const handleSendToAdmin = async () => {
+    setSendStatus("sending");
+    setSendError("");
+    try {
+      const res = await fetch("/api/submissions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          menteeName: menteeName || "Anonymous",
+          hollandCode: data.riasecReport?.hollandCode ?? null,
+          completedModules: data.completedCount,
+          reportData: data,
+          aiReport: aiReport ?? null,
+        }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        setSendStatus("error");
+        setSendError(json.error ?? "Could not send report to admin.");
+        return;
+      }
+      setSendStatus("sent");
+    } catch {
+      setSendStatus("error");
+      setSendError("Network error while sending report to admin.");
+    }
+  };
+
   const hollandCode = data.riasecReport?.hollandCode ?? "—";
   const inspectedScore = data.riasecReport?.categoryScores.find(
     (c) => c.code === inspectedTrait
@@ -369,7 +401,10 @@ export function CombinedReportScreen({
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 font-mono text-[11px] text-[#565F6B]">
                 <span className="w-2 h-2 rounded-full bg-teal-600" aria-hidden="true" />
-                <span>{formattedDate} · {data.completedCount} of 5 modules completed</span>
+                <span>
+                  {menteeName ? `${menteeName} · ` : ""}
+                  {formattedDate} · {data.completedCount} of 5 modules completed
+                </span>
               </div>
 
               <h1 className="text-3xl sm:text-[34px] sm:leading-[42px] font-semibold tracking-tight text-[#1A1C1D]">
@@ -394,8 +429,24 @@ export function CombinedReportScreen({
               <div className="no-print flex flex-wrap items-center gap-2.5 pt-2">
                 <button
                   type="button"
+                  onClick={handleSendToAdmin}
+                  disabled={sendStatus === "sending" || sendStatus === "sent"}
+                  className={`rounded-full px-4 py-2 text-xs sm:text-sm font-medium text-white transition-colors cursor-pointer ${
+                    sendStatus === "sent"
+                      ? "bg-teal-700"
+                      : "bg-[#05243B] hover:bg-[#1F3A52]"
+                  } disabled:opacity-75`}
+                >
+                  {sendStatus === "sending"
+                    ? "Sending to Admin..."
+                    : sendStatus === "sent"
+                      ? "✓ Sent to Admin"
+                      : "Send to Admin"}
+                </button>
+                <button
+                  type="button"
                   onClick={handleCopyText}
-                  className="rounded-full bg-[#05243B] px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[#1F3A52] cursor-pointer"
+                  className="rounded-full border border-[#C3C7CD] bg-white px-4 py-2 text-xs sm:text-sm font-medium text-[#1A1C1D] hover:bg-[#F4F3F5] cursor-pointer"
                 >
                   {copyStatus === "copied" ? "✓ Copied summary" : "Copy summary"}
                 </button>
@@ -437,6 +488,12 @@ export function CombinedReportScreen({
               </div>
             </div>
           </div>
+
+          {sendStatus === "error" && (
+            <div className="no-print rounded-xl border border-rose-200 bg-rose-50/80 px-4 py-2.5 text-xs text-rose-900">
+              {sendError}
+            </div>
+          )}
 
           {aiStatus === "loading" && (
             <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 px-4 py-2.5 text-xs text-indigo-900">
