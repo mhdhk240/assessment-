@@ -22,10 +22,12 @@ export function formatSingleModuleAnswer(
   if (ans.notSure) return "Not sure yet";
 
   if (q.kind === "multi") {
-    return (ans.selected ?? []).length > 0 ? ans.selected!.join(", ") : "Skipped";
+    const items = [...(ans.selected ?? [])];
+    if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+    return items.length > 0 ? items.join(", ") : "Skipped";
   }
   if (q.kind === "single") {
-    return ans.choice || "Skipped";
+    return ans.otherText?.trim() || ans.choice || "Skipped";
   }
   if (q.kind === "sentence" && q.sentenceParts) {
     const blanks = ans.blanks ?? [];
@@ -39,7 +41,9 @@ export function formatSingleModuleAnswer(
     return filled;
   }
   if (q.kind === "top3_keep1") {
-    const top = (ans.selected ?? []).join(", ");
+    const items = [...(ans.selected ?? [])];
+    if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+    const top = items.join(", ");
     return ans.keepOne ? `Top 3: ${top} · Kept: ${ans.keepOne}` : top || "Skipped";
   }
   if (q.kind === "level_matrix") {

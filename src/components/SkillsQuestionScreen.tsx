@@ -121,8 +121,9 @@ export function SkillsQuestionScreen({
 
   const hasContent = (() => {
     if (current.notSure) return true;
-    if (question.kind === "multi") return selectedList.length > 0;
-    if (question.kind === "single") return Boolean(current.choice);
+    const hasOther = Boolean(current.otherText && current.otherText.trim().length > 0);
+    if (question.kind === "multi") return selectedList.length > 0 || hasOther;
+    if (question.kind === "single") return Boolean(current.choice) || hasOther;
     if (question.kind === "sentence") {
       const blanks = current.blanks ?? [];
       const needed = (question.sentenceParts?.length ?? 1) - 1;
@@ -142,7 +143,7 @@ export function SkillsQuestionScreen({
       return pairs.every((_, idx) => Boolean(current.pairs?.[idx]));
     }
     if (question.kind === "top3_keep1") {
-      return selectedList.length > 0 && Boolean(current.keepOne);
+      return (selectedList.length > 0 || hasOther) && Boolean(current.keepOne);
     }
     return false;
   })();
@@ -271,13 +272,39 @@ export function SkillsQuestionScreen({
                 })}
               </div>
 
-              {question.kind === "top3_keep1" && selectedList.length > 0 && (
+              {/* Other box for choice questions */}
+              <div>
+                <label className="block text-xs font-medium text-[#43474D] mb-1.5">
+                  Other (type here if your answer is different)
+                </label>
+                <input
+                  type="text"
+                  dir="auto"
+                  value={current.otherText ?? ""}
+                  onChange={(e) =>
+                    onChange({
+                      ...current,
+                      otherText: e.target.value,
+                      notSure: false,
+                      skipped: false,
+                    })
+                  }
+                  placeholder="Type your own answer..."
+                  className="w-full rounded-xl border border-[#C3C7CD] bg-white px-4 py-2.5 text-sm text-[#1A1C1D] placeholder:text-[#73777D] focus:border-[#05243B] focus:outline-none focus:ring-2 focus:ring-[#05243B]/15"
+                />
+              </div>
+
+              {question.kind === "top3_keep1" &&
+                (selectedList.length > 0 || Boolean(current.otherText?.trim())) && (
                 <div className="rounded-xl border border-[#C3C7CD]/80 bg-white p-4 space-y-2.5">
                   <div className="text-sm font-medium text-[#1A1C1D]">
                     Now tap the <strong>one</strong> you would keep:
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {selectedList.map((opt) => {
+                    {[
+                      ...selectedList,
+                      ...(current.otherText?.trim() ? [current.otherText.trim()] : []),
+                    ].map((opt) => {
                       const isKept = current.keepOne === opt;
                       return (
                         <button
@@ -323,6 +350,7 @@ export function SkillsQuestionScreen({
                       onChange({
                         ...current,
                         choice: opt,
+                        otherText: "",
                         notSure: false,
                         skipped: false,
                       })
@@ -349,6 +377,29 @@ export function SkillsQuestionScreen({
                   </button>
                 );
               })}
+
+              {/* Other box for single choice */}
+              <div className="pt-1">
+                <label className="block text-xs font-medium text-[#43474D] mb-1.5">
+                  Other (type here if your answer is different)
+                </label>
+                <input
+                  type="text"
+                  dir="auto"
+                  value={current.otherText ?? ""}
+                  onChange={(e) =>
+                    onChange({
+                      ...current,
+                      choice: e.target.value ? undefined : current.choice,
+                      otherText: e.target.value,
+                      notSure: false,
+                      skipped: false,
+                    })
+                  }
+                  placeholder="Type your own answer..."
+                  className="w-full rounded-xl border border-[#C3C7CD] bg-white px-4 py-2.5 text-sm text-[#1A1C1D] placeholder:text-[#73777D] focus:border-[#05243B] focus:outline-none focus:ring-2 focus:ring-[#05243B]/15"
+                />
+              </div>
             </div>
           )}
 

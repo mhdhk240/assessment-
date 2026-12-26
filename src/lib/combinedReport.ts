@@ -5,13 +5,13 @@ import { VALUES_QUESTIONS } from "@/data/values";
 import { formatSingleModuleAnswer } from "@/components/SkillsReportScreen";
 import { calculateRiasecReport } from "@/lib/riasec";
 import { RiasecReport, RiasecSession } from "@/types/riasec";
-import { SkillsQuestion, SkillsSession } from "@/types/skills";
+import { SkillsAnswer, SkillsQuestion, SkillsSession } from "@/types/skills";
 
 export interface CombinedReportData {
   generatedAt: string;
   riasecReport: RiasecReport | null;
   completedCount: number;
-  /** In their own words, with no score or personality label: */
+  /** Natural sentences in their own words, with no score or personality label: */
   youCan: string[];
   youCareAbout: string[];
   youLearnBest: string[];
@@ -21,18 +21,147 @@ export interface CombinedReportData {
   areasToExplore: string[];
 }
 
-function collectModuleLines(
+function joinList(items: string[]): string {
+  if (items.length === 0) return "";
+  if (items.length === 1) return items[0];
+  if (items.length === 2) return `${items[0]} and ${items[1]}`;
+  return `${items.slice(0, -1).join(", ")}, and ${items[items.length - 1]}`;
+}
+
+function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
+  if (!ans || ans.skipped || ans.notSure) return null;
+  const raw = formatSingleModuleAnswer(q, ans);
+  if (!raw || raw === "Skipped" || raw === "Not sure yet") return null;
+
+  switch (q.id) {
+    // Session 2: What you can do
+    case "skills_1_asked_help": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      if (items.length === 0) return null;
+      if (items.length === 1 && items[0] === "Nothing yet") {
+        return "People have not asked them for help with specific tasks yet.";
+      }
+      return `People often ask them for help with ${joinList(items)}.`;
+    }
+    case "skills_2_helped_someone":
+      return `When asked about helping someone, they wrote: “${raw}”`;
+    case "skills_3_made_finished":
+      return `Something they made or finished: “${raw}”`;
+    case "skills_4_levels": {
+      const entries = Object.entries(ans.levels ?? {});
+      if (entries.length === 0) return null;
+      const strong = entries
+        .filter(([, v]) => v === "Good" || v === "I can help others")
+        .map(([k, v]) => `${k} (${v})`);
+      const growing = entries
+        .filter(([, v]) => v === "A little" || v === "Not yet")
+        .map(([k, v]) => `${k} (${v})`);
+      const parts: string[] = [];
+      if (strong.length > 0) parts.push(`They feel confident in ${joinList(strong)}`);
+      if (growing.length > 0) parts.push(`still building ${joinList(growing)}`);
+      return `${parts.join(", and ")}.`;
+    }
+    case "skills_5_improve_two": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `The skills they most want to improve are ${joinList(items)}.`
+        : null;
+    }
+    case "skills_6_first_step":
+      return `When given a task they have never done, their first step is: ${raw}.`;
+    case "skills_7_learned_recently":
+      return `Something they learned recently: “${raw}”`;
+
+    // Session 3: What matters to you
+    case "values_1_top3_keep1": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      if (items.length === 0) return null;
+      return ans.keepOne
+        ? `Their top values are ${joinList(items)}, and the one they would keep is ${ans.keepOne}.`
+        : `Their top values are ${joinList(items)}.`;
+    }
+    case "values_2_this_or_that": {
+      const picks = Object.values(ans.pairs ?? {});
+      return picks.length > 0
+        ? `In trade-off choices, they leaned toward: ${joinList(picks)}.`
+        : null;
+    }
+    case "values_3_hard_choice":
+      return `When making a hard choice, what helped them decide was ${raw}.`;
+    case "values_4_look_up_to":
+      return `Someone who inspires them: “${raw}”`;
+    case "values_5_never_give_up":
+      return `Even for success, they shared: “${raw}”`;
+    case "values_6_day_well_spent":
+      return `A day feels well spent to them: “${raw}”`;
+
+    // Session 4: How you learn
+    case "learning_1_new_thing": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `They prefer to learn new things by ${joinList(items)}.`
+        : null;
+    }
+    case "learning_2_hard_topic": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `When something is hard to understand, ${joinList(items)} help them most.`
+        : null;
+    }
+    case "learning_3_who_with":
+      return `They learn best with: ${raw}.`;
+    case "learning_4_breaks_focus": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `Things that break their focus include ${joinList(items)}.`
+        : null;
+    }
+    case "learning_5_forgot_time":
+      return `They forgot the time when: “${raw}”`;
+    case "learning_6_mind_freshest":
+      return `Their mind is freshest during the ${raw}.`;
+    case "learning_7_daily_time":
+      return `They can give about ${raw} each day for learning.`;
+
+    // Session 5: Where you want to go
+    case "dreams_1_five_years":
+      return `On a good day five years from now: “${raw}”`;
+    case "dreams_2_why_that_life": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `They want that life because of ${joinList(items)}.`
+        : null;
+    }
+    case "dreams_3_how_clear":
+      return `Right now, their dream feels ${raw.toLowerCase()}.`;
+    case "dreams_4_stopping_now":
+      return `What feels like it is stopping them right now is ${raw.toLowerCase()}.`;
+    case "dreams_5_try_this_year":
+      return `Something they want to try this year: “${raw}”`;
+    case "dreams_6_small_step":
+      return `Their small step for this week: “${raw}”`;
+
+    default:
+      return raw;
+  }
+}
+
+function collectModuleSentences(
   questions: SkillsQuestion[],
   session: SkillsSession | null
 ): string[] {
   if (!session) return [];
   const lines: string[] = [];
   for (const q of questions) {
-    const ans = session.answers[q.id];
-    const formatted = formatSingleModuleAnswer(q, ans);
-    if (formatted !== "Skipped" && formatted !== "Not sure yet") {
-      lines.push(`${q.prompt} → ${formatted}`);
-    }
+    const sentence = toSentence(q, session.answers[q.id]);
+    if (sentence) lines.push(sentence);
   }
   return lines;
 }
@@ -42,14 +171,14 @@ function collectUnclear(
   questions: SkillsQuestion[],
   session: SkillsSession | null
 ): string[] {
-  if (!session) return [`${moduleName}: Not completed yet.`];
+  if (!session) return [`${moduleName} has not been completed yet.`];
   const items: string[] = [];
   for (const q of questions) {
     const ans = session.answers[q.id];
     if (!ans || ans.skipped) {
-      items.push(`${moduleName} Q${q.number}: Skipped`);
+      items.push(`${moduleName} (Question ${q.number}) was skipped.`);
     } else if (ans.notSure) {
-      items.push(`${moduleName} Q${q.number}: “Not sure yet” (${q.prompt})`);
+      items.push(`${moduleName} (Question ${q.number}) was marked “Not sure yet”.`);
     }
   }
   return items;
@@ -73,17 +202,17 @@ export function buildCombinedReport(params: {
     dreams?.completedAt,
   ].filter(Boolean).length;
 
-  const youCan = collectModuleLines(SKILLS_QUESTIONS, skills);
-  const youCareAbout = collectModuleLines(VALUES_QUESTIONS, values);
-  const youLearnBest = collectModuleLines(LEARNING_QUESTIONS, learning);
-  const youAreHeadingTo = collectModuleLines(DREAMS_QUESTIONS, dreams);
+  const youCan = collectModuleSentences(SKILLS_QUESTIONS, skills);
+  const youCareAbout = collectModuleSentences(VALUES_QUESTIONS, values);
+  const youLearnBest = collectModuleSentences(LEARNING_QUESTIONS, learning);
+  const youAreHeadingTo = collectModuleSentences(DREAMS_QUESTIONS, dreams);
 
   const unclearAreas = [
     ...(riasecReport
       ? riasecReport.answeredCount < 42
-        ? [`RIASEC: ${42 - riasecReport.answeredCount} items unanswered.`]
+        ? [`RIASEC has ${42 - riasecReport.answeredCount} unanswered items.`]
         : []
-      : ["RIASEC: Not completed yet."]),
+      : ["RIASEC has not been completed yet."]),
     ...collectUnclear("Session 2 (What you can do)", SKILLS_QUESTIONS, skills),
     ...collectUnclear("Session 3 (What matters to you)", VALUES_QUESTIONS, values),
     ...collectUnclear("Session 4 (How you learn)", LEARNING_QUESTIONS, learning),
@@ -93,7 +222,7 @@ export function buildCombinedReport(params: {
   const areasToExplore: string[] = [];
   if (youCan.length > 0) {
     areasToExplore.push(
-      "Talk through the examples they shared in Session 2 and the two skills they want to improve."
+      "Talk through the real examples they shared in Session 2 and the two skills they want to improve."
     );
   }
   if (youLearnBest.length > 0) {
@@ -122,7 +251,7 @@ export function buildCombinedReport(params: {
 
 export function formatCombinedReportAsText(data: CombinedReportData): string {
   const lines: string[] = [];
-  lines.push("MENTOR ASSESSMENT REPORT (IN THEIR OWN WORDS)");
+  lines.push("PERSONAL DISCOVERY REPORT (IN THEIR OWN WORDS)");
   lines.push(`Generated: ${new Date(data.generatedAt).toLocaleString("en-GB")}`);
   lines.push(`Completed Modules: ${data.completedCount} of 5`);
   lines.push("");

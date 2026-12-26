@@ -26,6 +26,7 @@ export interface SkillsQuestion {
 export interface SkillsAnswer {
   selected?: string[];
   choice?: string;
+  otherText?: string;
   blanks?: string[];
   levels?: Record<string, string>;
   pairs?: Record<number, string>;

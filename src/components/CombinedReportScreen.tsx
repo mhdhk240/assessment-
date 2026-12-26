@@ -213,7 +213,14 @@ export function CombinedReportScreen({
   );
   const [agreedSteps, setAgreedSteps] = useState<Record<number, boolean>>({});
   const [copyStatus, setCopyStatus] = useState<"idle" | "copied" | "json_copied">("idle");
-  const [sendStatus, setSendStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const autoSubmitKey = `auto_submitted_${menteeName || "anon"}_${data.riasecReport?.referenceId ?? "v1"}`;
+  const [sendStatus, setSendStatus] = useState<"idle" | "sending" | "sent" | "error">(() => {
+    if (data.completedCount < 5) return "idle";
+    if (typeof window !== "undefined" && window.sessionStorage.getItem(autoSubmitKey)) {
+      return "sent";
+    }
+    return "sending";
+  });
   const [sendError, setSendError] = useState<string>("");
   const [aiStatus, setAiStatus] = useState<"idle" | "loading" | "done" | "error">(
     data.completedCount > 0 ? "loading" : "idle"
@@ -350,6 +357,49 @@ export function CombinedReportScreen({
     }
   };
 
+  // Automatically submit to Admin (Supabase) once all 5 modules are completed
+  useEffect(() => {
+    if (data.completedCount < 5) return;
+    if (aiStatus === "loading") return; // Wait for AI synthesis if still running
+    if (typeof window !== "undefined" && window.sessionStorage.getItem(autoSubmitKey)) {
+      return;
+    }
+
+    let cancelled = false;
+    fetch("/api/submissions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        menteeName: menteeName || "Anonymous",
+        hollandCode: data.riasecReport?.hollandCode ?? null,
+        completedModules: data.completedCount,
+        reportData: data,
+        aiReport: aiReport ?? null,
+      }),
+    })
+      .then(async (res) => {
+        const json = (await res.json()) as { error?: string };
+        if (cancelled) return;
+        if (!res.ok) {
+          setSendStatus("error");
+          setSendError(json.error ?? "Could not send report to admin.");
+          return;
+        }
+        if (typeof window !== "undefined") {
+          window.sessionStorage.setItem(autoSubmitKey, "1");
+        }
+        setSendStatus("sent");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setSendStatus("error");
+        setSendError("Network error while sending report to admin.");
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [data, menteeName, aiStatus, aiReport, autoSubmitKey]);
   const hollandCode = data.riasecReport?.hollandCode ?? "—";
   const inspectedScore = data.riasecReport?.categoryScores.find(
     (c) => c.code === inspectedTrait
