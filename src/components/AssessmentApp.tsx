@@ -353,7 +353,13 @@ export function AssessmentApp() {
         answers: nextAnswers,
         completedAt: new Date().toISOString(),
       });
-      navigateTo("riasec_report");
+      const allDone = Boolean(
+        activeSkills?.completedAt &&
+          activeValues?.completedAt &&
+          activeLearning?.completedAt &&
+          activeDreams?.completedAt
+      );
+      navigateTo(allDone ? "combined_report" : "riasec_report");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -426,7 +432,13 @@ export function AssessmentApp() {
         answers: nextAnswers,
         completedAt: new Date().toISOString(),
       });
-      navigateTo("skills_report");
+      const allDone = Boolean(
+        activeRiasec?.completedAt &&
+          activeValues?.completedAt &&
+          activeLearning?.completedAt &&
+          activeDreams?.completedAt
+      );
+      navigateTo(allDone ? "combined_report" : "skills_report");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -503,7 +515,13 @@ export function AssessmentApp() {
         answers: nextAnswers,
         completedAt: new Date().toISOString(),
       });
-      navigateTo("values_report");
+      const allDone = Boolean(
+        activeRiasec?.completedAt &&
+          activeSkills?.completedAt &&
+          activeLearning?.completedAt &&
+          activeDreams?.completedAt
+      );
+      navigateTo(allDone ? "combined_report" : "values_report");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -580,7 +598,13 @@ export function AssessmentApp() {
         answers: nextAnswers,
         completedAt: new Date().toISOString(),
       });
-      navigateTo("learning_report");
+      const allDone = Boolean(
+        activeRiasec?.completedAt &&
+          activeSkills?.completedAt &&
+          activeValues?.completedAt &&
+          activeDreams?.completedAt
+      );
+      navigateTo(allDone ? "combined_report" : "learning_report");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
@@ -657,7 +681,13 @@ export function AssessmentApp() {
         answers: nextAnswers,
         completedAt: new Date().toISOString(),
       });
-      navigateTo("dreams_report");
+      const allDone = Boolean(
+        activeRiasec?.completedAt &&
+          activeSkills?.completedAt &&
+          activeValues?.completedAt &&
+          activeLearning?.completedAt
+      );
+      navigateTo(allDone ? "combined_report" : "dreams_report");
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
