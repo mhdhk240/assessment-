@@ -1,7 +1,17 @@
 import { NextResponse } from "next/server";
 import { insertSubmission, listSubmissions } from "@/lib/supabase";
 
-export async function GET() {
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || "hadhi@786";
+
+export async function GET(request: Request) {
+  const provided = request.headers.get("x-admin-password") ?? "";
+  if (provided !== ADMIN_PASS) {
+    return NextResponse.json(
+      { error: "Unauthorized. Invalid admin password." },
+      { status: 401 }
+    );
+  }
+
   const result = await listSubmissions();
   if (!result.ok) {
     return NextResponse.json({ error: result.error }, { status: result.status });

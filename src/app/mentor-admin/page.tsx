@@ -6,51 +6,84 @@ import type { AiMentorReport } from "@/app/api/mentor-summary/route";
 import type { CombinedReportData } from "@/lib/combinedReport";
 import type { AssessmentSubmissionRecord } from "@/lib/supabase";
 
-export default function AdminPanelPage() {
+const ADMIN_SESSION_KEY = "mentor_admin_pass_v1";
+
+export default function MentorAdminPanelPage() {
+  const [password, setPassword] = useState("");
+  const [authedPass, setAuthedPass] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return window.sessionStorage.getItem(ADMIN_SESSION_KEY) ?? "";
+  });
+  const [authError, setAuthError] = useState("");
   const [submissions, setSubmissions] = useState<AssessmentSubmissionRecord[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
+  const fetchSubmissions = useCallback(async (pass: string) => {
     setLoading(true);
     setError("");
+    setAuthError("");
     try {
-      const res = await fetch("/api/submissions", { cache: "no-store" });
+      const res = await fetch("/api/submissions", {
+        cache: "no-store",
+        headers: { "x-admin-password": pass },
+      });
       const json = (await res.json()) as {
         submissions?: AssessmentSubmissionRecord[];
         error?: string;
       };
+      if (res.status === 401) {
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        }
+        setAuthedPass("");
+        setAuthError("Incorrect password. Please try again.");
+        setLoading(false);
+        return;
+      }
       if (!res.ok) {
         setError(json.error ?? "Failed to load submissions.");
         setLoading(false);
         return;
       }
+      if (typeof window !== "undefined") {
+        window.sessionStorage.setItem(ADMIN_SESSION_KEY, pass);
+      }
+      setAuthedPass(pass);
       const list = json.submissions ?? [];
       setSubmissions(list);
-      if (list.length > 0 && !selectedId) {
-        setSelectedId(list[0].id);
+      if (list.length > 0) {
+        setSelectedId((prev) => prev ?? list[0].id);
       }
     } catch {
       setError("Network error while loading submissions.");
     } finally {
       setLoading(false);
     }
-  }, [selectedId]);
+  }, []);
 
   useEffect(() => {
+    if (!authedPass) return;
     let cancelled = false;
-    fetch("/api/submissions", { cache: "no-store" })
+    fetch("/api/submissions", {
+      cache: "no-store",
+      headers: { "x-admin-password": authedPass },
+    })
       .then(async (res) => {
         const json = (await res.json()) as {
           submissions?: AssessmentSubmissionRecord[];
           error?: string;
         };
         if (cancelled) return;
+        if (res.status === 401) {
+          window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+          setAuthedPass("");
+          return;
+        }
         if (!res.ok) {
           setError(json.error ?? "Failed to load submissions.");
-          setLoading(false);
           return;
         }
         const list = json.submissions ?? [];
@@ -58,17 +91,29 @@ export default function AdminPanelPage() {
         if (list.length > 0) {
           setSelectedId((prev) => prev ?? list[0].id);
         }
-        setLoading(false);
       })
       .catch(() => {
-        if (cancelled) return;
-        setError("Network error while loading submissions.");
-        setLoading(false);
+        if (!cancelled) setError("Network error while loading submissions.");
       });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [authedPass]);
+
+  const handleUnlock = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!password.trim()) return;
+    fetchSubmissions(password.trim());
+  };
+
+  const handleLock = () => {
+    if (typeof window !== "undefined") {
+      window.sessionStorage.removeItem(ADMIN_SESSION_KEY);
+    }
+    setAuthedPass("");
+    setPassword("");
+    setSubmissions([]);
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -86,21 +131,81 @@ export default function AdminPanelPage() {
   const reportData = (active?.report_data ?? null) as unknown as CombinedReportData | null;
   const aiReport = (active?.ai_report ?? null) as unknown as AiMentorReport | null;
 
+  if (!authedPass) {
+    return (
+      <div className="min-h-screen bg-[#FAF9FB] text-[#1A1C1D] flex flex-col justify-center px-6">
+        <div className="mx-auto w-full max-w-sm rounded-2xl border border-[#C3C7CD]/80 bg-white p-6 sm:p-8 shadow-sm space-y-5">
+          <div className="space-y-1.5">
+            <span className="font-mono text-xs text-[#565F6B]">
+              Personal Assessment
+            </span>
+            <h1 className="text-2xl font-semibold tracking-tight text-[#1A1C1D]">
+              Mentor Admin Login
+            </h1>
+            <p className="text-sm text-[#43474D]">
+              Enter your admin password to view mentee submissions.
+            </p>
+          </div>
+
+          <form onSubmit={handleUnlock} className="space-y-3">
+            <input
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                setAuthError("");
+              }}
+              placeholder="Admin password"
+              autoFocus
+              className="w-full rounded-xl border border-[#C3C7CD] bg-[#FAF9FB] px-4 py-2.5 text-sm text-[#1A1C1D] focus:border-[#05243B] focus:bg-white focus:outline-none"
+            />
+            {authError && (
+              <p className="text-xs text-rose-700">{authError}</p>
+            )}
+            <button
+              type="submit"
+              disabled={loading || !password.trim()}
+              className="w-full rounded-xl bg-[#05243B] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#1F3A52] disabled:opacity-50 cursor-pointer"
+            >
+              {loading ? "Checking..." : "Unlock Admin Panel"}
+            </button>
+          </form>
+
+          <div className="pt-2 border-t border-[#E3E2E4] text-center">
+            <Link
+              href="/"
+              className="text-xs text-[#43474D] hover:text-[#1A1C1D]"
+            >
+              ← Back to Mentee Assessment
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FAF9FB] text-[#1A1C1D] flex flex-col">
       {/* Top Pill Bar */}
       <header className="no-print sticky top-4 z-20 w-full max-w-6xl mx-auto px-6 pt-4">
         <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
           <span className="text-sm font-medium text-[#1A1C1D]">
-            Personal Assessment · Admin Panel
+            Personal Assessment · Mentor Admin
           </span>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={loadData}
+              onClick={() => fetchSubmissions(authedPass)}
               className="text-xs font-medium text-[#05243B] hover:underline cursor-pointer"
             >
               Refresh
+            </button>
+            <button
+              type="button"
+              onClick={handleLock}
+              className="text-xs font-medium text-rose-700 hover:underline cursor-pointer"
+            >
+              Lock
             </button>
             <Link
               href="/"
