@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+
 interface LandingHeroScreenProps {
   onStartQuiz: () => void;
 }
@@ -7,11 +9,15 @@ interface LandingHeroScreenProps {
 export function LandingHeroScreen({ onStartQuiz }: LandingHeroScreenProps) {
   return (
     <div className="min-h-screen flex flex-col relative overflow-hidden bg-[#ECEAE6] text-[#1A1C1D]">
-      {/* Sunlit Arches Background */}
-      <div
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: "url('/hero-arches.jpg')" }}
-        aria-hidden="true"
+      {/* Sunlit Arches Background (preloaded & optimized via Next Image) */}
+      <Image
+        src="/hero-arches.jpg"
+        alt=""
+        fill
+        priority
+        quality={75}
+        sizes="100vw"
+        className="object-cover object-center pointer-events-none select-none"
       />
       {/* Soft center readability veil */}
       <div
