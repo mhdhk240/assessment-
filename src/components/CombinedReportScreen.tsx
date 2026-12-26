@@ -659,11 +659,18 @@ export function CombinedReportScreen({
                     activeCode={inspectedTrait}
                   />
 
-                  <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 text-xs sm:text-sm text-[#1A1C1D] leading-relaxed">
-                    <span className="font-semibold text-teal-900">
-                      {inspectedInfo.name} ({inspectedScore?.percentage ?? 0}%):
-                    </span>{" "}
-                    {inspectedInfo.detailedDescription}
+                  <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3.5 text-xs sm:text-sm text-[#1A1C1D] leading-relaxed space-y-2">
+                    <p>
+                      <span className="font-semibold text-teal-900">
+                        {inspectedInfo.name} ({inspectedScore?.percentage ?? 0}%):
+                      </span>{" "}
+                      {inspectedInfo.detailedDescription}
+                    </p>
+                    {aiReport?.riasecOverview && (
+                      <p className="text-xs text-[#43474D] border-t border-teal-200/70 pt-2">
+                        {aiReport.riasecOverview}
+                      </p>
+                    )}
                   </div>
                 </div>
 

@@ -21,8 +21,30 @@ export const SKILL_LEVELS = [
 
 export const SKILLS_QUESTIONS: SkillsQuestion[] = [
   {
-    id: "skills_1_asked_help",
+    id: "skills_0_role_stage",
     number: 1,
+    prompt: "What are you mainly doing right now?",
+    kind: "multi",
+    maxSelections: 2,
+    options: [
+      "School",
+      "College",
+      "Working at a job",
+      "Running a business",
+      "Learning skills",
+      "Taking care of family",
+    ],
+  },
+  {
+    id: "skills_0b_age_group",
+    number: 2,
+    prompt: "Which age group fits you?",
+    kind: "single",
+    options: ["Under 13", "13–15", "16–18", "19–24", "25 or older"],
+  },
+  {
+    id: "skills_1_asked_help",
+    number: 3,
     prompt: "What do people ask you to help with?",
     kind: "multi",
     maxSelections: 3,
@@ -40,7 +62,7 @@ export const SKILLS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "skills_2_helped_someone",
-    number: 2,
+    number: 4,
     prompt: "Tell us about one time you helped someone.",
     kind: "sentence",
     sentenceParts: ["I helped ", " to ", "."],
@@ -48,15 +70,23 @@ export const SKILLS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "skills_3_made_finished",
-    number: 3,
+    number: 5,
     prompt: "What is something you made or finished that made you happy?",
     kind: "sentence",
     sentenceParts: ["I ", ". The hard part was ", "."],
     placeholders: ["made or finished something", "what was hard"],
   },
   {
+    id: "skills_3b_lesson",
+    number: 6,
+    prompt: "Tell us about something you tried that didn’t work out, and what you learned.",
+    kind: "sentence",
+    sentenceParts: ["I tried ", ", and I learned ", "."],
+    placeholders: ["what you tried", "what you learned"],
+  },
+  {
     id: "skills_4_levels",
-    number: 4,
+    number: 7,
     prompt: "How well can you do these?",
     kind: "level_matrix",
     items: SKILL_ITEMS,
@@ -64,7 +94,7 @@ export const SKILLS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "skills_5_improve_two",
-    number: 5,
+    number: 8,
     prompt: "Which two do you most want to improve?",
     kind: "multi",
     maxSelections: 2,
@@ -72,7 +102,7 @@ export const SKILLS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "skills_6_first_step",
-    number: 6,
+    number: 9,
     prompt: "You get a task you have never done. What do you do first?",
     kind: "single",
     options: [
@@ -84,8 +114,20 @@ export const SKILLS_QUESTIONS: SkillsQuestion[] = [
     ],
   },
   {
+    id: "skills_6b_setback",
+    number: 10,
+    prompt: "When something goes wrong or you get tough feedback, what do you usually do?",
+    kind: "single",
+    options: [
+      "Try again another way",
+      "Ask someone for help",
+      "Take a break, then continue",
+      "Feel upset or stuck for a while",
+    ],
+  },
+  {
     id: "skills_7_learned_recently",
-    number: 7,
+    number: 11,
     prompt: "What did you learn recently?",
     kind: "sentence",
     sentenceParts: ["I learned ", " by ", "."],

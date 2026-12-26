@@ -46,7 +46,7 @@ const MODULE_CARDS: {
     id: "skills",
     num: "02",
     title: "Skills & evidence",
-    subtitle: "7 tap & 1-line prompts",
+    subtitle: "11 tap & 1-line prompts",
     theme: {
       borderOn: "bg-sky-50 border-2 border-sky-500",
       badgeOn: "bg-sky-700 text-white",
@@ -70,7 +70,7 @@ const MODULE_CARDS: {
     id: "learning",
     num: "04",
     title: "Learning preferences",
-    subtitle: "7 tap & 1-line prompts",
+    subtitle: "8 tap & 1-line prompts",
     theme: {
       borderOn: "bg-amber-50 border-2 border-amber-500",
       badgeOn: "bg-amber-800 text-white",
@@ -82,7 +82,7 @@ const MODULE_CARDS: {
     id: "goals",
     num: "05",
     title: "Dreams & goals",
-    subtitle: "6 tap & 1-line prompts",
+    subtitle: "8 tap & 1-line prompts",
     theme: {
       borderOn: "bg-rose-50 border-2 border-rose-500",
       badgeOn: "bg-rose-700 text-white",

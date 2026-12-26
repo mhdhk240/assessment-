@@ -3,8 +3,19 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AiMentorReport } from "@/app/api/mentor-summary/route";
+import { RIASEC_CATEGORIES } from "@/data/riasec";
 import type { CombinedReportData } from "@/lib/combinedReport";
 import type { AssessmentSubmissionRecord } from "@/lib/supabase";
+import type { RiasecCategoryCode } from "@/types/riasec";
+
+const BAR_COLORS: Record<RiasecCategoryCode, string> = {
+  S: "bg-teal-600",
+  I: "bg-sky-600",
+  E: "bg-indigo-600",
+  A: "bg-rose-500",
+  C: "bg-amber-600",
+  R: "bg-emerald-600",
+};
 
 const ADMIN_SESSION_KEY = "mentor_admin_pass_v1";
 
@@ -318,6 +329,51 @@ export default function MentorAdminPanelPage() {
                     Print / Save PDF
                   </button>
                 </div>
+
+                {/* RIASEC Overview + Graph */}
+                {reportData.riasecReport && (
+                  <div className="rounded-xl border border-teal-200 bg-teal-50/30 p-5 space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-mono text-[11px] uppercase tracking-wider text-teal-800">
+                        RIASEC Overview &amp; Graph
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-[#05243B]">
+                        Holland Code: {reportData.riasecReport.hollandCode}
+                      </span>
+                    </div>
+
+                    <p className="text-sm text-[#1A1C1D] leading-relaxed">
+                      {aiReport?.riasecOverview ||
+                        `Their leading interest areas are ${reportData.riasecReport.topCategories
+                          .map((c) => `${c.name} (${c.percentage}%)`)
+                          .join(", ")}.`}
+                    </p>
+
+                    <div className="space-y-2.5 pt-1">
+                      {reportData.riasecReport.categoryScores.map((cat) => (
+                        <div key={cat.code} className="space-y-1">
+                          <div className="flex items-baseline justify-between text-xs">
+                            <span className="font-medium text-[#1A1C1D]">
+                              {cat.code} · {cat.name}{" "}
+                              <span className="text-[#565F6B] font-normal">
+                                ({RIASEC_CATEGORIES[cat.code].shortDescription})
+                              </span>
+                            </span>
+                            <span className="font-mono text-[#43474D]">
+                              {cat.score}/{cat.maxScore} ({cat.percentage}%)
+                            </span>
+                          </div>
+                          <div className="h-2 w-full rounded-full bg-[#EFEDF0] overflow-hidden">
+                            <div
+                              className={`h-full rounded-full ${BAR_COLORS[cat.code]}`}
+                              style={{ width: `${cat.percentage}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {aiReport && (
                   <div className="rounded-xl border border-indigo-200 bg-indigo-50/40 p-5 space-y-3">

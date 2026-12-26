@@ -10,8 +10,16 @@ export const DREAMS_QUESTIONS: SkillsQuestion[] = [
     placeholders: ["what you are doing on a good day"],
   },
   {
-    id: "dreams_2_why_that_life",
+    id: "dreams_1b_success",
     number: 2,
+    prompt: "What does success mean to you?",
+    kind: "sentence",
+    sentenceParts: ["Success to me means ", "."],
+    placeholders: ["what success looks like for you"],
+  },
+  {
+    id: "dreams_2_why_that_life",
+    number: 3,
     prompt: "Why do you want that life?",
     kind: "multi",
     maxSelections: 2,
@@ -26,7 +34,7 @@ export const DREAMS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "dreams_3_how_clear",
-    number: 3,
+    number: 4,
     prompt: "How clear is this dream?",
     kind: "single",
     options: [
@@ -38,7 +46,7 @@ export const DREAMS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "dreams_4_stopping_now",
-    number: 4,
+    number: 5,
     prompt: "What is stopping you now?",
     kind: "single",
     options: [
@@ -51,8 +59,22 @@ export const DREAMS_QUESTIONS: SkillsQuestion[] = [
     ],
   },
   {
+    id: "dreams_4b_resources",
+    number: 6,
+    prompt: "What do you have to support your learning right now?",
+    kind: "multi",
+    maxSelections: 4,
+    options: [
+      "Phone and internet",
+      "Computer and internet",
+      "Books or study space",
+      "Supportive family or mentor",
+      "Very few resources right now",
+    ],
+  },
+  {
     id: "dreams_5_try_this_year",
-    number: 5,
+    number: 7,
     prompt: "What do you want to try this year?",
     kind: "sentence",
     sentenceParts: ["I want to try ", "."],
@@ -60,7 +82,7 @@ export const DREAMS_QUESTIONS: SkillsQuestion[] = [
   },
   {
     id: "dreams_6_small_step",
-    number: 6,
+    number: 8,
     prompt: "What small step can you take this week?",
     kind: "sentence",
     sentenceParts: ["This week I will ", "."],

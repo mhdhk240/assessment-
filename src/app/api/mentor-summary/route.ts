@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 export interface AiMentorReport {
+  riasecOverview: string;
   repeatedThemes: string[];
   possibleStrengths: string[];
   skillsToDevelop: string[];
@@ -11,7 +12,8 @@ export interface AiMentorReport {
 }
 
 const SYSTEM_PROMPT = `You are a calm, supportive mentor-evaluation assistant.
-Given a child or mentee's 5-part assessment answers (RIASEC, Skills & Evidence, Values, Learning Preferences, Dreams & Goals), return a JSON object with these exact string-array keys:
+Given a child or mentee's 5-part assessment answers (RIASEC, Skills & Evidence, Values, Learning Preferences, Dreams & Goals), return a JSON object with these exact keys:
+- "riasecOverview": 2-3 clear, plain-English sentences giving a basic overview of their RIASEC Holland Code and top interest areas (only if RIASEC scores are present; otherwise state RIASEC is not completed yet).
 - "repeatedThemes": 2-4 concise bullet observations of repeated interests/themes across their answers.
 - "possibleStrengths": 2-4 concise bullet observations of demonstrated skills or positive habits (grounded in real examples they shared).
 - "skillsToDevelop": 2-3 concise bullet observations of skills they want to improve or areas to build.
@@ -106,6 +108,8 @@ export async function POST(request: Request) {
 
     const parsed = JSON.parse(rawText) as Partial<AiMentorReport>;
     const report: AiMentorReport = {
+      riasecOverview:
+        typeof parsed.riasecOverview === "string" ? parsed.riasecOverview : "",
       repeatedThemes: Array.isArray(parsed.repeatedThemes) ? parsed.repeatedThemes : [],
       possibleStrengths: Array.isArray(parsed.possibleStrengths) ? parsed.possibleStrengths : [],
       skillsToDevelop: Array.isArray(parsed.skillsToDevelop) ? parsed.skillsToDevelop : [],

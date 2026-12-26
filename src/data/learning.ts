@@ -69,8 +69,20 @@ export const LEARNING_QUESTIONS: SkillsQuestion[] = [
     options: ["Morning", "Afternoon", "Evening", "Night"],
   },
   {
-    id: "learning_7_daily_time",
+    id: "learning_6b_routine",
     number: 7,
+    prompt: "How does your daily routine and sleep usually feel?",
+    kind: "single",
+    options: [
+      "Steady with enough rest",
+      "Busy with family or work duties",
+      "Often tired or low on sleep",
+      "Changes from day to day",
+    ],
+  },
+  {
+    id: "learning_7_daily_time",
+    number: 8,
     prompt: "How much time can you give each day?",
     kind: "single",
     options: ["15 min", "30 min", "1 hour", "More"],

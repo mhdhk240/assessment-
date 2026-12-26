@@ -34,7 +34,16 @@ function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
   if (!raw || raw === "Skipped" || raw === "Not sure yet") return null;
 
   switch (q.id) {
-    // Session 2: What you can do
+    // Session 2: Background, Skills & Past Experience
+    case "skills_0_role_stage": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `Right now they are mainly focused on ${joinList(items)}.`
+        : null;
+    }
+    case "skills_0b_age_group":
+      return `Their age group is ${raw}.`;
     case "skills_1_asked_help": {
       const items = [...(ans.selected ?? [])];
       if (ans.otherText?.trim()) items.push(ans.otherText.trim());
@@ -48,6 +57,8 @@ function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
       return `When asked about helping someone, they wrote: “${raw}”`;
     case "skills_3_made_finished":
       return `Something they made or finished: “${raw}”`;
+    case "skills_3b_lesson":
+      return `A past attempt and lesson learned: “${raw}”`;
     case "skills_4_levels": {
       const entries = Object.entries(ans.levels ?? {});
       if (entries.length === 0) return null;
@@ -71,6 +82,8 @@ function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
     }
     case "skills_6_first_step":
       return `When given a task they have never done, their first step is: ${raw}.`;
+    case "skills_6b_setback":
+      return `When something goes wrong or they get tough feedback, they usually ${raw.toLowerCase()}.`;
     case "skills_7_learned_recently":
       return `Something they learned recently: “${raw}”`;
 
@@ -126,12 +139,16 @@ function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
       return `They forgot the time when: “${raw}”`;
     case "learning_6_mind_freshest":
       return `Their mind is freshest during the ${raw}.`;
+    case "learning_6b_routine":
+      return `Their daily routine and sleep usually feel ${raw.toLowerCase()}.`;
     case "learning_7_daily_time":
       return `They can give about ${raw} each day for learning.`;
 
     // Session 5: Where you want to go
     case "dreams_1_five_years":
       return `On a good day five years from now: “${raw}”`;
+    case "dreams_1b_success":
+      return `What success means to them: “${raw}”`;
     case "dreams_2_why_that_life": {
       const items = [...(ans.selected ?? [])];
       if (ans.otherText?.trim()) items.push(ans.otherText.trim());
@@ -143,6 +160,13 @@ function toSentence(q: SkillsQuestion, ans?: SkillsAnswer): string | null {
       return `Right now, their dream feels ${raw.toLowerCase()}.`;
     case "dreams_4_stopping_now":
       return `What feels like it is stopping them right now is ${raw.toLowerCase()}.`;
+    case "dreams_4b_resources": {
+      const items = [...(ans.selected ?? [])];
+      if (ans.otherText?.trim()) items.push(ans.otherText.trim());
+      return items.length > 0
+        ? `Resources they have right now: ${joinList(items)}.`
+        : null;
+    }
     case "dreams_5_try_this_year":
       return `Something they want to try this year: “${raw}”`;
     case "dreams_6_small_step":
@@ -272,6 +296,15 @@ export function formatCombinedReportAsText(data: CombinedReportData): string {
   pushBlock("You care about (top value & choices)", data.youCareAbout, "Session 3 not completed yet.");
   pushBlock("You learn best (method, time & blockers)", data.youLearnBest, "Session 4 not completed yet.");
   pushBlock("You are heading to (dream, obstacle & this week's step)", data.youAreHeadingTo, "Session 5 not completed yet.");
+  if (data.riasecReport) {
+    pushBlock(
+      `RIASEC Career Interests (Holland Code: ${data.riasecReport.hollandCode})`,
+      data.riasecReport.categoryScores.map(
+        (c) => `${c.code} (${c.name}): ${c.score}/${c.maxScore} (${c.percentage}%)`
+      ),
+      "RIASEC not completed yet."
+    );
+  }
   pushBlock("Unclear or incomplete areas (do not guess)", data.unclearAreas, "All 5 modules answered.");
 
   return lines.join("\n");
