@@ -183,16 +183,10 @@ export function WelcomeScreen({
       <main className="relative z-10 flex-1 flex flex-col justify-center w-full max-w-4xl mx-auto px-6 py-12 gap-12">
         <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-8">
           {/* Left Copy */}
-          <div className="md:col-span-7 flex flex-col items-start gap-8">
-            <div className="flex flex-col gap-4 max-w-prose">
-              <h1 className="font-semibold tracking-tight text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] tracking-[-0.5px] text-[#1A1C1D]">
-                Understand where you stand.
-              </h1>
-              <p className="text-base leading-[26px] text-[#43474D]">
-                A simple assessment of your current situation, interests, and areas
-                for development.
-              </p>
-            </div>
+          <div className="md:col-span-7 flex flex-col items-start gap-4">
+            <h1 className="font-semibold tracking-tight text-[28px] leading-[36px] md:text-[36px] md:leading-[44px] tracking-[-0.5px] text-[#1A1C1D]">
+              Understand where you stand.
+            </h1>
 
             <div className="flex flex-wrap items-center gap-3 text-sm text-[#43474D]">
               <span>
@@ -206,15 +200,11 @@ export function WelcomeScreen({
                 Edit details
               </button>
             </div>
-
-            <p className="text-sm font-medium text-[#43474D]">
-              Click any card below to start the quiz · A short personal report
-            </p>
           </div>
 
           {/* Right Animated Owl Companion */}
           <div className="md:col-span-5">
-            <div className="bg-white/95 border border-[#C3C7CD]/80 rounded-[20px] shadow-sm p-8 flex flex-col items-center justify-center gap-4">
+            <div className="bg-white/95 border border-[#C3C7CD]/80 rounded-[20px] shadow-sm p-6 flex flex-col items-center justify-center">
               <svg
                 viewBox="0 0 220 210"
                 className="w-48 h-48"
@@ -293,9 +283,6 @@ export function WelcomeScreen({
                   <polygon points="104,92 116,92 110,104" fill="#C09B6C" />
                 </g>
               </svg>
-              <p className="text-xs font-medium text-[#43474D] text-center">
-                Take a quiet five minutes to reflect.
-              </p>
             </div>
           </div>
         </div>
@@ -306,28 +293,16 @@ export function WelcomeScreen({
           aria-labelledby="path-heading"
           className="flex flex-col gap-6 pt-8 border-t border-[#C3C7CD]/60"
         >
-          <div className="flex flex-col gap-1 max-w-prose">
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs text-indigo-700 tabular-nums">
-                Assessment Path
-              </span>
-              <span className="text-[#C3C7CD]" aria-hidden="true">
-                ·
-              </span>
-              <span className="font-mono text-xs text-teal-800 tabular-nums">
-                {doneCount} of 5 completed
-              </span>
-            </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               id="path-heading"
               className="font-semibold tracking-tight text-[22px] leading-[30px] text-[#1A1C1D]"
             >
-              Complete each step to unlock your report.
+              Assessment Path
             </h2>
-            <p className="text-[15px] leading-[24px] text-[#43474D]">
-              Click any module card to start or review it. Connected links light up as
-              you progress—finish all five to unlock your result.
-            </p>
+            <span className="font-mono text-xs text-teal-800 tabular-nums">
+              {doneCount} of 5 completed
+            </span>
           </div>
 
           <div
@@ -418,11 +393,6 @@ export function WelcomeScreen({
                   <h3 className="text-base font-semibold text-[#1A1C1D]">
                     Assessment Result
                   </h3>
-                  <p className="text-[15px] leading-[22px] text-[#43474D]">
-                    {allDone
-                      ? "All five modules are complete. Your personalised report is ready."
-                      : "Complete all five modules to unlock your report."}
-                  </p>
                 </div>
               </div>
               <button
@@ -439,37 +409,6 @@ export function WelcomeScreen({
                 <span aria-hidden="true">→</span>
               </button>
             </div>
-          </div>
-        </section>
-
-        {/* Subtle 3-Step Overview Strip */}
-        <section
-          aria-label="How it works"
-          className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-8 border-t border-[#C3C7CD]/60"
-        >
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs text-[#05243B] tabular-nums">
-              01 · Focused
-            </span>
-            <p className="text-[15px] leading-[24px] text-[#43474D]">
-              One question at a time, with room to pause or skip when needed.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs text-[#05243B] tabular-nums">
-              02 · Structured
-            </span>
-            <p className="text-[15px] leading-[24px] text-[#43474D]">
-              Separates what you reported from possible interpretations.
-            </p>
-          </div>
-          <div className="flex flex-col gap-1">
-            <span className="font-mono text-xs text-[#05243B] tabular-nums">
-              03 · Shareable
-            </span>
-            <p className="text-[15px] leading-[24px] text-[#43474D]">
-              Copy your answers or save a PDF report for your mentor.
-            </p>
           </div>
         </section>
       </main>

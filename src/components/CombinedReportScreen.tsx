@@ -1027,7 +1027,7 @@ export function CombinedReportScreen({
           </section>
         )}
 
-        <footer className="no-print pt-4 pb-10 border-t border-[#E3E2E4] flex flex-wrap items-center justify-between gap-4 text-sm">
+        <footer className="no-print pt-4 pb-10 border-t border-[#E3E2E4] flex items-center justify-start text-sm">
           <button
             type="button"
             onClick={onBackHome}
@@ -1035,9 +1035,6 @@ export function CombinedReportScreen({
           >
             ← Back to Assessment Path
           </button>
-          <span className="text-xs text-[#73777D]">
-            Helps discover possibilities—not decide anyone’s future
-          </span>
         </footer>
       </main>
     </div>

@@ -134,38 +134,26 @@ export function RiasecQuestionScreen({
           </div>
         ) : (
           <div className="space-y-6">
-            <div className="space-y-1.5">
-              <p className="font-mono text-xs text-indigo-700">
-                Holland Code Career Interest Test
-              </p>
-              <h1 className="font-semibold tracking-tight text-2xl sm:text-[28px] sm:leading-[36px] tracking-[-0.25px] text-[#1A1C1D]">
-                Discover your RIASEC interest profile.
-              </h1>
-              <p className="text-sm text-[#43474D]">
-                Read each sentence and choose Yes if it sounds like you, or No if it does not.
-              </p>
-            </div>
-
             <section
               key={item.id}
               className="rounded-[20px] border border-[#C3C7CD]/80 bg-white/95 shadow-sm p-6 sm:p-8 space-y-6 animate-fade-in"
             >
               <div className="space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-xs text-[#565F6B] tabular-nums">
-                  {qNumPadded} / {totalItems}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowReview((prev) => !prev)}
-                  className="font-mono text-xs text-[#0F766E] hover:underline cursor-pointer"
-                >
-                  {showReview ? "Hide review" : `Review (${answeredCount}/${totalItems})`}
-                </button>
-              </div>
-                <h2 className="text-xl sm:text-[22px] font-medium text-[#1A1C1D] leading-snug">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs text-[#565F6B] tabular-nums">
+                    {qNumPadded} / {totalItems}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowReview((prev) => !prev)}
+                    className="font-mono text-xs text-[#0F766E] hover:underline cursor-pointer"
+                  >
+                    {showReview ? "Hide review" : `Review (${answeredCount}/${totalItems})`}
+                  </button>
+                </div>
+                <h1 className="text-xl sm:text-[24px] font-semibold tracking-tight text-[#1A1C1D] leading-snug">
                   {item.statement}
-                </h2>
+                </h1>
               </div>
 
               <div className="space-y-2.5" role="radiogroup" aria-label={item.statement}>
@@ -198,9 +186,6 @@ export function RiasecQuestionScreen({
                       </span>
                       <div>
                         <span className="text-[15px] font-medium">{option.label}</span>
-                        <span className="text-xs text-[#565F6B] ml-2">
-                          — {option.helper}
-                        </span>
                       </div>
                     </button>
                   );
