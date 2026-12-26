@@ -1,19 +1,33 @@
-const MENTEE_NAME_KEY = "mentee_name_v1";
+export interface MenteeProfile {
+  name: string;
+  whatsapp: string;
+  instagram: string;
+}
+
+const MENTEE_PROFILE_KEY = "mentee_profile_v2";
+const LEGACY_NAME_KEY = "mentee_name_v1";
+
+const EMPTY_PROFILE: MenteeProfile = {
+  name: "",
+  whatsapp: "",
+  instagram: "",
+};
 
 const listeners = new Set<() => void>();
-let cachedName: string | undefined;
+let cachedRaw: string | null | undefined;
+let cachedProfile: MenteeProfile = EMPTY_PROFILE;
 
 function notify(): void {
-  cachedName = undefined;
+  cachedRaw = undefined;
   for (const l of listeners) l();
 }
 
-export function subscribeMenteeName(listener: () => void): () => void {
+export function subscribeMenteeProfile(listener: () => void): () => void {
   listeners.add(listener);
   if (typeof window !== "undefined") {
     const onStorage = (e: StorageEvent) => {
-      if (e.key === MENTEE_NAME_KEY) {
-        cachedName = undefined;
+      if (e.key === MENTEE_PROFILE_KEY || e.key === LEGACY_NAME_KEY) {
+        cachedRaw = undefined;
         listener();
       }
     };
@@ -28,26 +42,43 @@ export function subscribeMenteeName(listener: () => void): () => void {
   };
 }
 
-export function getServerMenteeName(): string {
-  return "";
+export function getServerMenteeProfile(): MenteeProfile {
+  return EMPTY_PROFILE;
 }
 
-export function loadMenteeName(): string {
-  if (typeof window === "undefined") return "";
+export function loadMenteeProfile(): MenteeProfile {
+  if (typeof window === "undefined") return EMPTY_PROFILE;
   try {
-    const raw = window.localStorage.getItem(MENTEE_NAME_KEY) ?? "";
-    if (raw === cachedName) return cachedName;
-    cachedName = raw;
-    return raw;
+    const raw = window.localStorage.getItem(MENTEE_PROFILE_KEY);
+    if (raw === cachedRaw) return cachedProfile;
+    cachedRaw = raw;
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<MenteeProfile>;
+      cachedProfile = {
+        name: typeof parsed.name === "string" ? parsed.name : "",
+        whatsapp: typeof parsed.whatsapp === "string" ? parsed.whatsapp : "",
+        instagram: typeof parsed.instagram === "string" ? parsed.instagram : "",
+      };
+      return cachedProfile;
+    }
+    const legacyName = window.localStorage.getItem(LEGACY_NAME_KEY) ?? "";
+    cachedProfile = { name: legacyName, whatsapp: "", instagram: "" };
+    return cachedProfile;
   } catch {
-    return "";
+    return EMPTY_PROFILE;
   }
 }
 
-export function saveMenteeName(name: string): void {
+export function saveMenteeProfile(profile: MenteeProfile): void {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(MENTEE_NAME_KEY, name.trim());
+    const clean: MenteeProfile = {
+      name: profile.name.trim(),
+      whatsapp: profile.whatsapp.trim(),
+      instagram: profile.instagram.trim(),
+    };
+    window.localStorage.setItem(MENTEE_PROFILE_KEY, JSON.stringify(clean));
+    window.localStorage.setItem(LEGACY_NAME_KEY, clean.name);
     notify();
   } catch {
     // Ignore storage errors

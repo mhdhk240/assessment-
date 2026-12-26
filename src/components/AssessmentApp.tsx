@@ -36,10 +36,11 @@ import {
   subscribeLearningSession,
 } from "@/lib/learningStorage";
 import {
-  getServerMenteeName,
-  loadMenteeName,
-  saveMenteeName,
-  subscribeMenteeName,
+  getServerMenteeProfile,
+  loadMenteeProfile,
+  MenteeProfile,
+  saveMenteeProfile,
+  subscribeMenteeProfile,
 } from "@/lib/menteeStorage";
 import {
   clearSkillsSession,
@@ -65,7 +66,9 @@ import {
 import { AnswerValue, AssessmentSession } from "@/types/assessment";
 import { RiasecRating, RiasecSession } from "@/types/riasec";
 import { SkillsAnswer, SkillsSession } from "@/types/skills";
+import { BeforeWeBeginScreen } from "./BeforeWeBeginScreen";
 import { CombinedReportScreen } from "./CombinedReportScreen";
+import { LandingHeroScreen } from "./LandingHeroScreen";
 import { QuestionScreen } from "./QuestionScreen";
 import { ReportScreen } from "./ReportScreen";
 import { RiasecQuestionScreen } from "./RiasecQuestionScreen";
@@ -75,6 +78,8 @@ import { SkillsReportScreen } from "./SkillsReportScreen";
 import { ModuleId, WelcomeScreen } from "./WelcomeScreen";
 
 type ViewState =
+  | "landing"
+  | "details"
   | "welcome"
   | "personal"
   | "personal_report"
@@ -112,7 +117,7 @@ function createNewSkillsSession(): SkillsSession {
 }
 
 export function AssessmentApp() {
-  const [view, setView] = useState<ViewState>("welcome");
+  const [view, setView] = useState<ViewState>("landing");
 
   const navigateTo = useCallback((nextView: ViewState) => {
     setView(nextView);
@@ -163,10 +168,10 @@ export function AssessmentApp() {
     getServerDreamsSnapshot
   );
 
-  const menteeName = useSyncExternalStore(
-    subscribeMenteeName,
-    loadMenteeName,
-    getServerMenteeName
+  const menteeProfile = useSyncExternalStore(
+    subscribeMenteeProfile,
+    loadMenteeProfile,
+    getServerMenteeProfile
   );
 
   const activePersonal = session ?? savedPersonalSession;
@@ -191,10 +196,10 @@ export function AssessmentApp() {
   useEffect(() => {
     if (typeof window === "undefined") return;
     if (!window.history.state?.view) {
-      window.history.replaceState({ view: "welcome" }, "", window.location.pathname);
+      window.history.replaceState({ view: "landing" }, "", window.location.pathname);
     }
     const onPopState = (event: PopStateEvent) => {
-      const nextView = (event.state?.view as ViewState | undefined) ?? "welcome";
+      const nextView = (event.state?.view as ViewState | undefined) ?? "landing";
       setView(nextView);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
@@ -929,6 +934,29 @@ export function AssessmentApp() {
     );
   }
 
+  if (view === "landing") {
+    return (
+      <LandingHeroScreen
+        onStartQuiz={() =>
+          navigateTo(menteeProfile.name.trim() ? "welcome" : "details")
+        }
+      />
+    );
+  }
+
+  if (view === "details") {
+    return (
+      <BeforeWeBeginScreen
+        initialProfile={menteeProfile}
+        onBack={() => navigateTo("landing")}
+        onContinue={(profile: MenteeProfile) => {
+          saveMenteeProfile(profile);
+          navigateTo("welcome");
+        }}
+      />
+    );
+  }
+
   if (view === "combined_report") {
     const combinedData = buildCombinedReport({
       riasec: activeRiasec,
@@ -939,7 +967,7 @@ export function AssessmentApp() {
     });
     return (
       <CombinedReportScreen
-        menteeName={menteeName}
+        menteeProfile={menteeProfile}
         data={combinedData}
         onBackHome={() => navigateTo("welcome")}
       />
@@ -948,8 +976,8 @@ export function AssessmentApp() {
 
   return (
     <WelcomeScreen
-      menteeName={menteeName}
-      onSaveMenteeName={saveMenteeName}
+      menteeName={menteeProfile.name}
+      onEditDetails={() => navigateTo("details")}
       completedModules={completedModules}
       onOpenModule={handleOpenModule}
       onOpenReport={handleOpenReport}

@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-
 export type ModuleId =
   | "riasec"
   | "skills"
@@ -11,7 +9,7 @@ export type ModuleId =
 
 interface WelcomeScreenProps {
   menteeName: string;
-  onSaveMenteeName: (name: string) => void;
+  onEditDetails: () => void;
   completedModules: Record<ModuleId, boolean>;
   onOpenModule: (moduleId: ModuleId) => void;
   onOpenReport: () => void;
@@ -130,35 +128,14 @@ function VerticalChain({ active, colorClass }: { active: boolean; colorClass: st
 
 export function WelcomeScreen({
   menteeName,
-  onSaveMenteeName,
+  onEditDetails,
   completedModules,
   onOpenModule,
   onOpenReport,
   hasAnyReport,
 }: WelcomeScreenProps) {
-  const [nameInput, setNameInput] = useState(menteeName);
-  const [editingName, setEditingName] = useState(false);
-  const [nameWarning, setNameWarning] = useState(false);
-
-  const hasName = menteeName.trim().length > 0;
   const doneCount = MODULE_CARDS.filter((m) => completedModules[m.id]).length;
   const allDone = doneCount === MODULE_CARDS.length;
-
-  const handleNameSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!nameInput.trim()) return;
-    onSaveMenteeName(nameInput.trim());
-    setEditingName(false);
-    setNameWarning(false);
-  };
-
-  const handleCardClick = (id: ModuleId) => {
-    if (!hasName) {
-      setNameWarning(true);
-      return;
-    }
-    onOpenModule(id);
-  };
 
   return (
     <div id="top" className="min-h-screen flex flex-col relative overflow-x-clip bg-[#FAF9FB] text-[#1A1C1D]">
@@ -217,61 +194,18 @@ export function WelcomeScreen({
               </p>
             </div>
 
-            {/* Mentee Name Entry */}
-            {!hasName || editingName ? (
-              <form
-                onSubmit={handleNameSubmit}
-                className="w-full max-w-md rounded-2xl border border-[#C3C7CD]/80 bg-white/95 p-4 shadow-xs space-y-2.5"
+            <div className="flex flex-wrap items-center gap-3 text-sm text-[#43474D]">
+              <span>
+                Welcome, <strong className="text-[#1A1C1D]">{menteeName || "Friend"}</strong>
+              </span>
+              <button
+                type="button"
+                onClick={onEditDetails}
+                className="text-xs text-[#05243B] underline underline-offset-4 cursor-pointer"
               >
-                <label
-                  htmlFor="mentee-name-input"
-                  className="block text-xs font-medium text-[#43474D]"
-                >
-                  Enter your name to begin
-                </label>
-                <div className="flex items-center gap-2">
-                  <input
-                    id="mentee-name-input"
-                    type="text"
-                    value={nameInput}
-                    onChange={(e) => {
-                      setNameInput(e.target.value);
-                      setNameWarning(false);
-                    }}
-                    placeholder="Type your name..."
-                    className="flex-1 rounded-xl border border-[#C3C7CD] bg-[#FAF9FB] px-3.5 py-2 text-sm text-[#1A1C1D] placeholder:text-[#73777D] focus:border-[#05243B] focus:bg-white focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={!nameInput.trim()}
-                    className="rounded-xl bg-[#05243B] px-4 py-2 text-xs sm:text-sm font-medium text-white hover:bg-[#1F3A52] disabled:opacity-50 cursor-pointer"
-                  >
-                    Continue
-                  </button>
-                </div>
-                {nameWarning && (
-                  <p className="text-xs text-rose-700">
-                    Please enter your name first before starting a module.
-                  </p>
-                )}
-              </form>
-            ) : (
-              <div className="flex flex-wrap items-center gap-3 text-sm text-[#43474D]">
-                <span>
-                  Welcome, <strong className="text-[#1A1C1D]">{menteeName}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setNameInput(menteeName);
-                    setEditingName(true);
-                  }}
-                  className="text-xs text-[#05243B] underline underline-offset-4 cursor-pointer"
-                >
-                  Change name
-                </button>
-              </div>
-            )}
+                Edit details
+              </button>
+            </div>
 
             <p className="text-sm font-medium text-[#43474D]">
               Click any card below to start the quiz · A short personal report
@@ -409,7 +343,7 @@ export function WelcomeScreen({
                 <div key={card.id} className="relative flex flex-col">
                   <button
                     type="button"
-                    onClick={() => handleCardClick(card.id)}
+                    onClick={() => onOpenModule(card.id)}
                     aria-pressed={isDone}
                     className={`group text-center h-full min-h-[128px] rounded-[20px] shadow-sm p-6 flex flex-col gap-2 transition-all duration-150 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#05243B] cursor-pointer ${
                       isDone

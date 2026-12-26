@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type { AiMentorReport } from "@/app/api/mentor-summary/route";
 import { RIASEC_CATEGORIES } from "@/data/riasec";
 import type { CombinedReportData } from "@/lib/combinedReport";
+import type { MenteeProfile } from "@/lib/menteeStorage";
 import type { AssessmentSubmissionRecord } from "@/lib/supabase";
 import type { RiasecCategoryCode } from "@/types/riasec";
 
@@ -139,7 +140,9 @@ export default function MentorAdminPanelPage() {
   const active =
     filtered.find((s) => s.id === selectedId) ?? filtered[0] ?? null;
 
-  const reportData = (active?.report_data ?? null) as unknown as CombinedReportData | null;
+  const reportData = (active?.report_data ?? null) as unknown as (CombinedReportData & {
+    menteeProfile?: MenteeProfile;
+  }) | null;
   const aiReport = (active?.ai_report ?? null) as unknown as AiMentorReport | null;
 
   if (!authedPass) {
@@ -310,6 +313,17 @@ export default function MentorAdminPanelPage() {
                     <h2 className="text-2xl font-semibold tracking-tight text-[#1A1C1D] mt-1">
                       {active.mentee_name}
                     </h2>
+                    {(reportData.menteeProfile?.whatsapp ||
+                      reportData.menteeProfile?.instagram) && (
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-[#43474D] mt-1">
+                        {reportData.menteeProfile?.whatsapp && (
+                          <span>WhatsApp: {reportData.menteeProfile.whatsapp}</span>
+                        )}
+                        {reportData.menteeProfile?.instagram && (
+                          <span>Instagram: {reportData.menteeProfile.instagram}</span>
+                        )}
+                      </div>
+                    )}
                     <div className="flex flex-wrap items-center gap-2 mt-2">
                       {active.holland_code && (
                         <span className="font-mono text-xs rounded-full border border-teal-200 bg-teal-50 text-teal-800 px-3 py-0.5">

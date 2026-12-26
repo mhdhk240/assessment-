@@ -7,10 +7,11 @@ import {
   CombinedReportData,
   formatCombinedReportAsText,
 } from "@/lib/combinedReport";
+import type { MenteeProfile } from "@/lib/menteeStorage";
 import { RiasecCategoryCode, RiasecReport } from "@/types/riasec";
 
 interface CombinedReportScreenProps {
-  menteeName: string;
+  menteeProfile: MenteeProfile;
   data: CombinedReportData;
   onBackHome: () => void;
 }
@@ -203,10 +204,11 @@ function ProgressRing({
 }
 
 export function CombinedReportScreen({
-  menteeName,
+  menteeProfile,
   data,
   onBackHome,
 }: CombinedReportScreenProps) {
+  const menteeName = menteeProfile.name;
   const [activeTab, setActiveTab] = useState<ReportTab>("overview");
   const [inspectedTrait, setInspectedTrait] = useState<RiasecCategoryCode>(
     data.riasecReport?.topCategories[0]?.code ?? "S"
@@ -340,7 +342,7 @@ export function CombinedReportScreen({
           menteeName: menteeName || "Anonymous",
           hollandCode: data.riasecReport?.hollandCode ?? null,
           completedModules: data.completedCount,
-          reportData: data,
+          reportData: { ...data, menteeProfile },
           aiReport: aiReport ?? null,
         }),
       });
@@ -373,7 +375,7 @@ export function CombinedReportScreen({
         menteeName: menteeName || "Anonymous",
         hollandCode: data.riasecReport?.hollandCode ?? null,
         completedModules: data.completedCount,
-        reportData: data,
+        reportData: { ...data, menteeProfile },
         aiReport: aiReport ?? null,
       }),
     })
