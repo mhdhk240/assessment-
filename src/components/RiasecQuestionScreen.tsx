@@ -63,7 +63,7 @@ export function RiasecQuestionScreen({
 
       {/* Floating Pill Header + Teal Progress Bar */}
       <header className="relative z-10 w-full max-w-2xl mx-auto px-6 pt-6">
-        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
+        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-center">
           <button
             type="button"
             onClick={onExitToHome}
@@ -71,18 +71,6 @@ export function RiasecQuestionScreen({
           >
             Personal Assessment
           </button>
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => setShowReview((prev) => !prev)}
-              className="font-mono text-xs text-[#0F766E] hover:underline cursor-pointer"
-            >
-              {showReview ? "Hide review" : `Review (${answeredCount}/${totalItems})`}
-            </button>
-            <span className="font-mono text-xs text-[#43474D] tabular-nums">
-              RIASEC · Question {qNumPadded} of {totalItems}
-            </span>
-          </div>
         </div>
         <div
           className="mt-2 mx-3 h-0.5 rounded-full bg-[#E3E2E4] overflow-hidden"
@@ -163,9 +151,18 @@ export function RiasecQuestionScreen({
               className="rounded-[20px] border border-[#C3C7CD]/80 bg-white/95 shadow-sm p-6 sm:p-8 space-y-6 animate-fade-in"
             >
               <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
                 <span className="font-mono text-xs text-[#565F6B] tabular-nums">
                   {qNumPadded} / {totalItems}
                 </span>
+                <button
+                  type="button"
+                  onClick={() => setShowReview((prev) => !prev)}
+                  className="font-mono text-xs text-[#0F766E] hover:underline cursor-pointer"
+                >
+                  {showReview ? "Hide review" : `Review (${answeredCount}/${totalItems})`}
+                </button>
+              </div>
                 <h2 className="text-xl sm:text-[22px] font-medium text-[#1A1C1D] leading-snug">
                   {item.statement}
                 </h2>

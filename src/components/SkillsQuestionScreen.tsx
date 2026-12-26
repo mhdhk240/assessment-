@@ -195,7 +195,7 @@ export function SkillsQuestionScreen({
 
       {/* Floating Pill Header + Progress Bar */}
       <header className="relative z-10 w-full max-w-2xl mx-auto px-6 pt-6">
-        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
+        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-center">
           <button
             type="button"
             onClick={onExitHome}
@@ -203,9 +203,6 @@ export function SkillsQuestionScreen({
           >
             Personal Assessment
           </button>
-          <span className="font-mono text-xs text-[#43474D] tabular-nums">
-            {sessionPrefix} · Question {qNumPadded} of {totalQuestions}
-          </span>
         </div>
         <div
           className="mt-2 mx-3 h-0.5 rounded-full bg-[#E3E2E4] overflow-hidden"
@@ -224,9 +221,14 @@ export function SkillsQuestionScreen({
       <main className="relative z-10 flex-1 flex flex-col justify-center w-full max-w-2xl mx-auto px-6 py-10">
         <section key={question.id} className="w-full space-y-6 animate-fade-in">
           <div className="space-y-2">
-            <span className={`font-mono text-xs ${accentTextClass}`}>
-              {moduleLabel}
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className={`font-mono text-xs ${accentTextClass}`}>
+                {moduleLabel}
+              </span>
+              <span className="font-mono text-xs text-[#565F6B] tabular-nums">
+                {sessionPrefix} · {qNumPadded} / {totalQuestions}
+              </span>
+            </div>
             <h1 className="text-2xl sm:text-[28px] sm:leading-[36px] font-semibold tracking-tight text-[#1A1C1D]">
               {question.prompt}
             </h1>

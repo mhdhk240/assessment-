@@ -74,7 +74,7 @@ export function QuestionScreen({
 
       {/* Floating Pill Header + Progress Bar */}
       <header className="relative z-10 w-full max-w-2xl mx-auto px-6 pt-6">
-        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
+        <div className="bg-white/90 backdrop-blur-md border border-[#C3C7CD]/80 rounded-full shadow-sm px-6 py-2.5 flex items-center justify-center">
           <button
             type="button"
             onClick={onExitHome}
@@ -82,9 +82,6 @@ export function QuestionScreen({
           >
             Personal Assessment
           </button>
-          <span className="font-mono text-xs text-[#43474D] tabular-nums">
-            Question {qNumPadded} of {totalQuestions}
-          </span>
         </div>
         <div
           className="mt-2 mx-3 h-0.5 rounded-full bg-[#E3E2E4] overflow-hidden"

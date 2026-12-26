@@ -373,7 +373,7 @@ export function CombinedReportScreen({
               </div>
 
               <h1 className="text-3xl sm:text-[34px] sm:leading-[42px] font-semibold tracking-tight text-[#1A1C1D]">
-                Your assessment report
+                Personal discovery report
               </h1>
 
               {data.riasecReport && (
