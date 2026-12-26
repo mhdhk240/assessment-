@@ -16,7 +16,6 @@ export function BeforeWeBeginScreen({
 }: BeforeWeBeginScreenProps) {
   const [name, setName] = useState(initialProfile.name);
   const [whatsapp, setWhatsapp] = useState(initialProfile.whatsapp);
-  const [instagram, setInstagram] = useState(initialProfile.instagram);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -24,7 +23,7 @@ export function BeforeWeBeginScreen({
     onContinue({
       name: name.trim(),
       whatsapp: whatsapp.trim(),
-      instagram: instagram.trim(),
+      instagram: "",
     });
   };
 
@@ -82,23 +81,6 @@ export function BeforeWeBeginScreen({
                 value={whatsapp}
                 onChange={(e) => setWhatsapp(e.target.value)}
                 placeholder="+1 555 019 2834"
-                className="w-full rounded-xl border border-[#C3C7CD] bg-[#FAF9FB] px-4 py-2.5 text-sm text-[#1A1C1D] placeholder:text-[#73777D] focus:border-[#05243B] focus:bg-white focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor="mentee-instagram"
-                className="block text-xs font-medium text-[#1A1C1D]"
-              >
-                Instagram ID
-              </label>
-              <input
-                id="mentee-instagram"
-                type="text"
-                value={instagram}
-                onChange={(e) => setInstagram(e.target.value)}
-                placeholder="@username"
                 className="w-full rounded-xl border border-[#C3C7CD] bg-[#FAF9FB] px-4 py-2.5 text-sm text-[#1A1C1D] placeholder:text-[#73777D] focus:border-[#05243B] focus:bg-white focus:outline-none"
               />
             </div>
