@@ -216,6 +216,10 @@ export function CombinedReportScreen({
   );
   const [aiReport, setAiReport] = useState<AiMentorReport | null>(null);
   const [aiError, setAiError] = useState<string>("");
+  const [customKey, setCustomKey] = useState<string>(() => {
+    if (typeof window === "undefined") return "";
+    return window.localStorage.getItem("mentor_gemini_api_key") ?? "";
+  });
 
   const formattedDate = (() => {
     try {
@@ -229,13 +233,49 @@ export function CombinedReportScreen({
     }
   })();
 
-  useEffect(() => {
+  const runAiGeneration = (keyOverride?: string) => {
     if (data.completedCount === 0) return;
-    let cancelled = false;
+    setAiStatus("loading");
+    setAiError("");
+    const keyToSend = (keyOverride ?? customKey).trim();
     fetch("/api/mentor-summary", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reportText: formatCombinedReportAsText(data) }),
+      body: JSON.stringify({
+        reportText: formatCombinedReportAsText(data),
+        ...(keyToSend ? { apiKey: keyToSend } : {}),
+      }),
+    })
+      .then(async (res) => {
+        const json = (await res.json()) as { report?: AiMentorReport; error?: string };
+        if (!res.ok || !json.report) {
+          setAiStatus("error");
+          setAiError(json.error ?? "Could not generate AI mentor report.");
+          return;
+        }
+        setAiReport(json.report);
+        setAiStatus("done");
+      })
+      .catch(() => {
+        setAiStatus("error");
+        setAiError("Network error while contacting mentor summary API.");
+      });
+  };
+
+  useEffect(() => {
+    if (data.completedCount === 0) return;
+    let cancelled = false;
+    const savedKey =
+      typeof window !== "undefined"
+        ? window.localStorage.getItem("mentor_gemini_api_key")?.trim() ?? ""
+        : "";
+    fetch("/api/mentor-summary", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        reportText: formatCombinedReportAsText(data),
+        ...(savedKey ? { apiKey: savedKey } : {}),
+      }),
     })
       .then(async (res) => {
         const json = (await res.json()) as { report?: AiMentorReport; error?: string };
@@ -405,8 +445,30 @@ export function CombinedReportScreen({
           )}
 
           {aiStatus === "error" && (
-            <div className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-2.5 text-xs text-amber-950">
-              {aiError} (Showing your structured report below.)
+            <div className="no-print rounded-xl border border-amber-200 bg-amber-50/80 p-4 space-y-2.5 text-xs text-amber-950">
+              <div>{aiError} (Showing your structured rule-based report below.)</div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="password"
+                  value={customKey}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setCustomKey(val);
+                    if (typeof window !== "undefined") {
+                      window.localStorage.setItem("mentor_gemini_api_key", val);
+                    }
+                  }}
+                  placeholder="Optional: paste Gemini API key for this browser"
+                  className="flex-1 min-w-[220px] rounded-lg border border-amber-300 bg-white px-3 py-1.5 text-xs text-[#1A1C1D] focus:border-[#05243B] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => runAiGeneration(customKey)}
+                  className="rounded-lg bg-[#05243B] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1F3A52] cursor-pointer"
+                >
+                  Use key &amp; generate
+                </button>
+              </div>
             </div>
           )}
 

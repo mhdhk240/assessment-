@@ -29,7 +29,11 @@ Rules:
 
 export async function POST(request: Request) {
   try {
-    const apiKey = process.env.GEMINI_API_KEY;
+    const body = (await request.json()) as {
+      reportText?: string;
+      apiKey?: string;
+    };
+    const apiKey = process.env.GEMINI_API_KEY || body?.apiKey?.trim();
     if (!apiKey) {
       return NextResponse.json(
         { error: "GEMINI_API_KEY is not configured on the server." },
@@ -37,7 +41,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = (await request.json()) as { reportText?: string };
     if (!body?.reportText || typeof body.reportText !== "string") {
       return NextResponse.json(
         { error: "Missing reportText payload." },
